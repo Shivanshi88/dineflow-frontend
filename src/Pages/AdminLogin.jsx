@@ -1,8 +1,7 @@
-// frontend/src/Pages/AdminLogin.jsx
 import { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { jwtDecode } from "jwt-decode"; // ✅ correct import
+import {jwtDecode} from "jwt-decode"; // ✅ fixed import
 
 const AdminLogin = () => {
   const navigate = useNavigate();
@@ -10,18 +9,19 @@ const AdminLogin = () => {
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [adminExists, setAdminExists] = useState(true); // assume admin exists
+  const [adminExists, setAdminExists] = useState(true);
 
-  // ✅ Check if admin exists on mount
+  // ✅ API base from .env
+  const API_BASE = import.meta.env.VITE_API_URL;
+
   useEffect(() => {
     const checkAdmin = async () => {
       try {
-        const res = await axios.get("http://localhost:5000/api/admin/check");
+        const res = await axios.get(`${API_BASE}/api/admin/check`);
         console.log("Admin exists check:", res.data);
         setAdminExists(res.data.exists);
       } catch (err) {
         console.error("Check admin error:", err.response?.data || err);
-        // If check fails, still allow login
         setAdminExists(true);
       }
     };
@@ -29,23 +29,16 @@ const AdminLogin = () => {
   }, []);
 
   const handleChange = (e) => {
-    setFormData((prev) => ({
-      ...prev,
-      [e.target.name]: e.target.value,
-    }));
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  // ✅ Login function
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setLoading(true);
 
     try {
-      const res = await axios.post(
-        "http://localhost:5000/api/admin/login",
-        formData
-      );
+      const res = await axios.post(`${API_BASE}/api/admin/login`, formData);
       console.log("Login response:", res.data);
 
       const token = res.data.token;
@@ -56,41 +49,35 @@ const AdminLogin = () => {
       }
 
       const decoded = jwtDecode(token);
-      console.log("Decoded token:", decoded);
-
-      const role = decoded.role;
       localStorage.setItem("adminToken", token);
-      localStorage.setItem("role", role);
+      localStorage.setItem("role", decoded.role);
 
-      if (role === "admin") {
+      if (decoded.role === "admin") {
         alert("Login successful!");
         navigate("/admin");
       } else {
         setError("You are not authorized as admin");
       }
     } catch (err) {
-      console.error("Login error full:", err.response?.data || err);
+      console.error("Login error:", err.response?.data || err);
       setError(err.response?.data?.message || "Login failed");
     } finally {
       setLoading(false);
     }
   };
 
-  // ✅ Create single admin if not exists (optional, depends on backend)
   const handleCreateAdmin = async () => {
     setLoading(true);
     setError("");
     try {
-      const res = await axios.post("http://localhost:5000/api/admin/signup", {
+      const res = await axios.post(`${API_BASE}/api/admin/signup`, {
         name: "Admin",
         email: "admin@example.com",
         password: "adminpassword",
       });
-      console.log("Admin created:", res.data);
       alert("Admin created successfully! Please login.");
       setAdminExists(true);
     } catch (err) {
-      console.error("Admin creation error:", err.response?.data || err);
       setError(err.response?.data?.message || "Admin creation failed");
     } finally {
       setLoading(false);
@@ -104,12 +91,9 @@ const AdminLogin = () => {
           Admin Login
         </h2>
 
-        {error && (
-          <p className="mb-4 text-sm text-red-600 text-center">{error}</p>
-        )}
+        {error && <p className="mb-4 text-sm text-red-600 text-center">{error}</p>}
 
         {!adminExists ? (
-
           <button
             onClick={handleCreateAdmin}
             disabled={loading}
@@ -120,22 +104,6 @@ const AdminLogin = () => {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700">
-                Name
-              </label>
-              <input
-                type="text"
-                name="name"
-                value={formData.name || ""}
-                onChange={handleChange}
-                required
-                className="mt-1 w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-black"
-                placeholder="Admin Name"
-              />
-            </div>
-
-            <div>
-
               <label className="block text-sm font-medium text-gray-700">
                 Email
               </label>
@@ -172,6 +140,7 @@ const AdminLogin = () => {
             >
               {loading ? "Logging in..." : "Login"}
             </button>
+
             <div className="text-right">
               <button
                 type="button"
@@ -181,15 +150,11 @@ const AdminLogin = () => {
                 Forgot Password?
               </button>
             </div>
-
           </form>
         )}
       </div>
     </div>
   );
 };
-
-
-
 
 export default AdminLogin;

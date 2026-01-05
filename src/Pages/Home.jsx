@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import MenuList from "../components/MenuList";
+import homeImage from "../assets/home.jpg"; // ✅ Import the local image
 
 const Home = () => {
   const navigate = useNavigate();
@@ -9,7 +10,7 @@ const Home = () => {
       <section className="relative h-screen w-full">
         {/* Background Image */}
         <img
-          src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4"
+          src={homeImage} // ✅ use imported image
           alt="Restaurant"
           className="absolute inset-0 w-full h-full object-cover"
         />

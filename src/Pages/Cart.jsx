@@ -8,6 +8,9 @@ const Cart = () => {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
+  // ✅ Use env variable for backend URL
+  const API_BASE = import.meta.env.VITE_API_URL;
+
   const handleCheckout = async () => {
     if (!tableNumber) {
       setMessage("Please enter table number");
@@ -33,7 +36,7 @@ const Cart = () => {
         total: cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0),
       };
 
-      const res = await axios.post("http://localhost:5000/api/orders/create", orderData);
+      const res = await axios.post(`${API_BASE}/api/orders/create`, orderData);
 
       setMessage("Order placed successfully!");
       setTableNumber("");

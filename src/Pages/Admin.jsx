@@ -7,7 +7,9 @@ const AdminPanel = () => {
   const [newMenu, setNewMenu] = useState({ name: "", category: "", price: "", description: "", image: null });
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
-  const [editId, setEditId] = useState(null); // track which menu is being edited
+  const [editId, setEditId] = useState(null);
+
+  const API_BASE = import.meta.env.VITE_API_URL; // ✅ use env variable
 
   useEffect(() => {
     fetchOrders();
@@ -16,7 +18,7 @@ const AdminPanel = () => {
 
   const fetchOrders = async () => {
     try {
-      const res = await axios.get("http://localhost:5000/api/orders");
+      const res = await axios.get(`${API_BASE}/api/orders`);
       setOrders(res.data);
     } catch (err) {
       console.error(err);
@@ -25,7 +27,7 @@ const AdminPanel = () => {
 
   const fetchMenu = async () => {
     try {
-      const res = await axios.get("http://localhost:5000/api/menu");
+      const res = await axios.get(`${API_BASE}/api/menu`);
       setMenuItems(res.data);
     } catch (err) {
       console.error(err);
@@ -34,7 +36,7 @@ const AdminPanel = () => {
 
   const handleCompleteOrder = async (orderId) => {
     try {
-      await axios.put(`http://localhost:5000/api/orders/${orderId}`, { status: "completed" });
+      await axios.put(`${API_BASE}/api/orders/${orderId}`, { status: "completed" });
       fetchOrders();
     } catch (err) {
       console.error("Order update error:", err);
@@ -50,7 +52,6 @@ const AdminPanel = () => {
     }
   };
 
-  // Upload or Update menu
   const handleMenuSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -65,15 +66,13 @@ const AdminPanel = () => {
       if (newMenu.image) formData.append("image", newMenu.image);
 
       if (editId) {
-        // Update existing menu
-        await axios.put(`http://localhost:5000/api/menu/${editId}`, formData, {
+        await axios.put(`${API_BASE}/api/menu/${editId}`, formData, {
           headers: { "Content-Type": "multipart/form-data" },
         });
         setMessage("Menu item updated successfully!");
         setEditId(null);
       } else {
-        // Add new menu
-        await axios.post("http://localhost:5000/api/menu/add", formData, {
+        await axios.post(`${API_BASE}/api/menu/add`, formData, {
           headers: { "Content-Type": "multipart/form-data" },
         });
         setMessage("Menu item added successfully!");
@@ -91,7 +90,7 @@ const AdminPanel = () => {
   const handleMenuDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this menu item?")) return;
     try {
-      await axios.delete(`http://localhost:5000/api/menu/${id}`);
+      await axios.delete(`${API_BASE}/api/menu/${id}`);
       fetchMenu();
     } catch (err) {
       console.error("Delete menu error:", err);
@@ -105,7 +104,7 @@ const AdminPanel = () => {
       category: item.category,
       price: item.price,
       description: item.description,
-      image: null, // new image can be uploaded if needed
+      image: null,
     });
   };
 

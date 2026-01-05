@@ -7,6 +7,9 @@ const AdminForgotPassword = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Use your deployed backend URL
+  const API_BASE = import.meta.env.VITE_API_URL; // Example: https://dineflow-backend.vercel.app
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage("");
@@ -14,10 +17,11 @@ const AdminForgotPassword = () => {
     setLoading(true);
 
     try {
-      const res = await axios.post("http://localhost:5000/api/admin/forgot-password", { email });
+      const res = await axios.post(`${API_BASE}/api/admin/forgot-password`, { email });
       setMessage(res.data.message);
     } catch (err) {
-      setError(err.response?.data?.message || "Something went wrong");
+      console.error("Forgot password request failed:", err.response?.data || err.message);
+      setError(err.response?.data?.message || "Something went wrong. Try again later.");
     } finally {
       setLoading(false);
     }

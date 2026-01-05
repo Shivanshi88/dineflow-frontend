@@ -11,6 +11,9 @@ const AdminResetPassword = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // ✅ API base from env
+  const API_BASE = import.meta.env.VITE_API_URL;
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage("");
@@ -18,9 +21,10 @@ const AdminResetPassword = () => {
     setLoading(true);
 
     try {
-      const res = await axios.post(`http://localhost:5000/api/admin/reset-password/${token}`, { password });
+      const res = await axios.post(`${API_BASE}/api/admin/reset-password/${token}`, { password });
       setMessage(res.data.message);
-      // Redirect to login after 2 sec
+
+      // Redirect to login after 2 seconds
       setTimeout(() => navigate("/admin-login"), 2000);
     } catch (err) {
       setError(err.response?.data?.message || "Something went wrong");

@@ -1,58 +1,43 @@
-import { useState, useEffect } from "react";
+// src/components/MenuList.jsx
+import { useEffect, useState } from "react";
 import axios from "axios";
-import { useCart } from "../Context/CartContext";
+import MenuCard from "./MenuCard";
 
 const MenuList = () => {
   const [menuItems, setMenuItems] = useState([]);
-  const { cartItems, addToCart, removeFromCart, increaseQty, decreaseQty } = useCart();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // ✅ Use Vite env variables
+  const API_URL = import.meta.env.VITE_API_URL;
 
   useEffect(() => {
     const fetchMenu = async () => {
       try {
-        const res = await axios.get("http://localhost:5000/api/menu");
-        setMenuItems(res.data);
+        const res = await axios.get(`${API_URL}/api/menu`);
+        console.log("Menu API response:", res.data);
+        setMenuItems(Array.isArray(res.data) ? res.data : []);
       } catch (err) {
-        console.error(err);
+        console.error("Fetch menu error:", err);
+        setError("Failed to load menu. Please try again later.");
+        setMenuItems([]);
+      } finally {
+        setLoading(false);
       }
     };
+
     fetchMenu();
-  }, []);
+  }, [API_URL]); // ✅ include API_URL in dependency array
+
+  if (loading) return <p className="pt-20 text-center text-lg">Loading menu...</p>;
+  if (error) return <p className="pt-20 text-center text-red-600">{error}</p>;
+  if (!menuItems.length)
+    return <p className="pt-20 text-center text-gray-500">No dishes available 🍽️</p>;
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
       {menuItems.map(item => (
-        <div key={item._id} className="bg-white p-4 rounded shadow flex flex-col justify-between">
-          <img src={item.image} alt={item.title} className="h-40 w-full object-cover rounded mb-2"/>
-          <h3 className="font-semibold text-lg">{item.title}</h3>
-          <p className="text-gray-600">{item.description}</p>
-          <p className="font-bold mt-2">₹{item.price}</p>
-
-          {/* Add / Remove / Qty Buttons */}
-          {cartItems.find(i => i._id === item._id) ? (
-            <div className="flex items-center gap-2 mt-3">
-              <button
-                onClick={() => decreaseQty(item._id)}
-                className="bg-gray-300 px-2 rounded"
-              >-</button>
-              <span>{cartItems.find(i => i._id === item._id).quantity}</span>
-              <button
-                onClick={() => increaseQty(item._id)}
-                className="bg-gray-300 px-2 rounded"
-              >+</button>
-              <button
-                onClick={() => removeFromCart(item._id)}
-                className="bg-red-500 text-white px-2 rounded"
-              >Remove</button>
-            </div>
-          ) : (
-            <button
-              onClick={() => addToCart(item)}
-              className="bg-green-500 text-white mt-3 py-1 rounded hover:bg-green-600"
-            >
-              Add to Cart
-            </button>
-          )}
-        </div>
+        <MenuCard key={item._id} item={item} />
       ))}
     </div>
   );

@@ -12,14 +12,20 @@ const MenuPage = () => {
   useEffect(() => {
     const fetchMenu = async () => {
       try {
-        const res = await axios.get("http://localhost:5000/api/menu");
-        setMenuItems(res.data);
+        const res = await axios.get(`${import.meta.env.VITE_API_URL}/api/menu`);
+        console.log("Menu API response:", res.data);
+
+        // Ensure menuItems is always an array
+        const items = Array.isArray(res.data) ? res.data : res.data.data || [];
+        setMenuItems(items);
       } catch (err) {
-        console.error(err);
+        console.error("Fetch menu error:", err);
+        setMenuItems([]);
       } finally {
         setLoading(false);
       }
     };
+
     fetchMenu();
   }, []);
 
@@ -34,7 +40,6 @@ const MenuPage = () => {
     <div className="pt-20 max-w-7xl mx-auto px-4 py-8">
       <h1 className="text-3xl font-bold mb-6">Our Menu</h1>
 
-      {/* Category filter */}
       <div className="flex flex-wrap gap-3 mb-8">
         {categories.map((cat) => (
           <button
@@ -51,7 +56,6 @@ const MenuPage = () => {
         ))}
       </div>
 
-      {/* Menu Items */}
       {filteredItems.length === 0 ? (
         <p className="text-center text-gray-500 text-lg">No dishes available 🍽️</p>
       ) : (
